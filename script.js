@@ -4,6 +4,14 @@ import {
     updateOrderStats,
     renderOrderHistory as renderOrdersHistoryModule
 } from "./modules/orders.js";
+const apiUsers = document.querySelector("#apiUsers");
+const apiLoading = document.querySelector("#apiLoading");
+const apiError = document.querySelector("#apiError");
+const reloadUsersButton = document.querySelector("#reloadUsers");
+const apiPosts = document.querySelector("#apiPosts");
+const apiUserPosts = document.querySelector("#apiUserPosts");
+const userIdInput = document.querySelector("#userIdInput");
+const loadUserPostsButton = document.querySelector("#loadUserPostsButton");
 // ==================================
 // 1. Элементы HTML
 // ==================================
@@ -592,3 +600,115 @@ document.addEventListener("keydown", function(event) {
     menuToggle.setAttribute("aria-expanded", "false");
     menuToggle.setAttribute("aria-label", "Открыть меню");
 });
+async function loadUsers() {
+  apiUsers.innerHTML = "";
+  apiLoading.textContent = "Загрузка пользователей...";
+  apiError.textContent = "";
+
+try {
+ const response = await fetch("https://jsonplaceholder.typicode.com/users");
+
+if (!response.ok) {
+  throw new Error("Ошибка сервера: " + response.status);
+}
+const data = await response.json();
+if (!Array.isArray(data)) {
+    throw new Error("Сервер вернул неверный формат данных");
+} if (data.length === 0) {
+    apiUsers.textContent = "Пользователи не найдены";
+}
+
+apiLoading.textContent = "";
+
+data.forEach(function(user) {
+  const userCard = document.createElement("div");
+  userCard.classList.add("api-user-card");
+
+  const nameElement = document.createElement("h3");
+  nameElement.textContent = user.name;
+
+  const emailElement = document.createElement("p");
+  emailElement.textContent = "Email: " + user.email;
+
+  const phoneElement = document.createElement("p");
+  phoneElement.textContent = "Телефон: " + user.phone;
+
+  userCard.append(nameElement, emailElement, phoneElement);
+  apiUsers.append(userCard);
+});
+}catch(error) {
+    console.log("Ошибка:", error);
+    apiError.textContent = "Не удалось загрузить пользователей. Попробуйте позже.";
+} finally {
+    apiLoading.textContent = "";
+}
+}
+async function loadPosts() {
+    const response = await fetch("https://jsonplaceholder.typicode.com/posts");
+
+    if (!response.ok) {
+        throw new Error("Ошибка сервера: " + response.status);
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data)) {
+        throw new Error("Сервер вернул неверный формат данных");
+    }
+
+    apiPosts.innerHTML = "";
+
+    data.forEach(function(post) {
+        const postCard = document.createElement("div");
+        postCard.classList.add("api-post-card");
+
+        const postTitle = document.createElement("h3");
+        postTitle.textContent = post.title;
+
+        const postBody = document.createElement("p");
+        postBody.textContent = post.body;
+
+        postCard.append(postTitle, postBody);
+        apiPosts.append(postCard);
+    });
+}
+
+async function loadUserPosts() {
+    const userId = Number(userIdInput.value);
+
+    const response = await fetch("https://jsonplaceholder.typicode.com/posts?userId=" + userId);
+
+    if (!response.ok) {
+        throw new Error("Ошибка сервера: " + response.status);
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data)) {
+        throw new Error("Сервер вернул неверный формат данных");
+    }
+
+    const filteredPosts = data.filter(function(post) {
+        return post.userId === userId;
+    });
+
+    apiUserPosts.innerHTML = "";
+
+    filteredPosts.forEach(function(post) {
+        const postCard = document.createElement("div");
+        postCard.classList.add("api-post-card");
+
+        const postTitle = document.createElement("h3");
+        postTitle.textContent = post.title;
+
+        const postBody = document.createElement("p");
+        postBody.textContent = post.body;
+
+        postCard.append(postTitle, postBody);
+        apiUserPosts.append(postCard);
+    });
+}
+loadUsers();
+loadPosts();
+loadUserPostsButton.addEventListener("click", loadUserPosts);
+loadUserPosts();
