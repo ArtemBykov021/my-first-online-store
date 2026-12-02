@@ -12,6 +12,7 @@ const apiPosts = document.querySelector("#apiPosts");
 const apiUserPosts = document.querySelector("#apiUserPosts");
 const userIdInput = document.querySelector("#userIdInput");
 const loadUserPostsButton = document.querySelector("#loadUserPostsButton");
+const userPostsLoading = document.querySelector("#userPostsLoading");
 // ==================================
 // 1. Элементы HTML
 // ==================================
@@ -658,7 +659,7 @@ async function loadPosts() {
 
     apiPosts.innerHTML = "";
 
-    data.forEach(function(post) {
+    data.slice(0, 5).forEach(function(post) {
         const postCard = document.createElement("div");
         postCard.classList.add("api-post-card");
 
@@ -675,8 +676,13 @@ async function loadPosts() {
 
 async function loadUserPosts() {
     const userId = Number(userIdInput.value);
+    if (!Number.isInteger(userId) || userId < 1 || userId > 10) {
+        apiUserPosts.textContent = "Введите ID пользователя от 1 до 10.";
+        return;
+    }
 
-    const response = await fetch("https://jsonplaceholder.typicode.com/posts?userId=" + userId);
+    try { userPostsLoading.textContent = "Загрузка публикаций...";
+        const response = await fetch("https://jsonplaceholder.typicode.com/posts?userId=" + userId);
 
     if (!response.ok) {
         throw new Error("Ошибка сервера: " + response.status);
@@ -691,6 +697,10 @@ async function loadUserPosts() {
     const filteredPosts = data.filter(function(post) {
         return post.userId === userId;
     });
+    if (filteredPosts.length === 0) {
+         apiUserPosts.textContent = "У пользователя пока нет публикаций.";
+    return;
+    }
 
     apiUserPosts.innerHTML = "";
 
@@ -707,6 +717,12 @@ async function loadUserPosts() {
         postCard.append(postTitle, postBody);
         apiUserPosts.append(postCard);
     });
+} catch (error) {
+    apiUserPosts.textContent = "Не удалось загрузить публикации.";
+    console.error(error);
+} finally {
+    userPostsLoading.textContent = "";
+}
 }
 loadUsers();
 loadPosts();
