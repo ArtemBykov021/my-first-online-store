@@ -13,6 +13,8 @@ const apiUserPosts = document.querySelector("#apiUserPosts");
 const userIdInput = document.querySelector("#userIdInput");
 const loadUserPostsButton = document.querySelector("#loadUserPostsButton");
 const userPostsLoading = document.querySelector("#userPostsLoading");
+const searchUserId = document.querySelector("#searchUserId");
+const searchUserButton = document.querySelector("#searchUserButton");
 // ==================================
 // 1. Элементы HTML
 // ==================================
@@ -621,9 +623,24 @@ if (!Array.isArray(data)) {
 
 apiLoading.textContent = "";
 
-data.forEach(function(user) {
+const selectedId = Number(searchUserId.value);
+
+const usersToDisplay = selectedId
+    ? data.filter(function(user) {
+        return user.id === selectedId;
+    })
+    : data;
+    if (usersToDisplay.length === 0) {
+    apiUsers.textContent = "Пользователь не найден.";
+    return;
+}
+
+usersToDisplay.forEach(function(user) {
   const userCard = document.createElement("div");
   userCard.classList.add("api-user-card");
+
+  const idElement = document.createElement("p");
+  idElement.textContent = "ID: " + user.id;
 
   const nameElement = document.createElement("h3");
   nameElement.textContent = user.name;
@@ -634,7 +651,13 @@ data.forEach(function(user) {
   const phoneElement = document.createElement("p");
   phoneElement.textContent = "Телефон: " + user.phone;
 
-  userCard.append(nameElement, emailElement, phoneElement);
+  const cityElement = document.createElement("p");
+  cityElement.textContent  = "Город: " + user.address.city;
+
+  const companyElement = document.createElement("P");
+  companyElement.textContent = "Компания: " + user.company.name;
+
+userCard.append(idElement, nameElement, emailElement, phoneElement, cityElement, companyElement);
   apiUsers.append(userCard);
 });
 }catch(error) {
@@ -672,6 +695,24 @@ async function loadPosts() {
         postCard.append(postTitle, postBody);
         apiPosts.append(postCard);
     });
+}
+
+async function loadAllData() { 
+    const responses = await Promise.all ([
+        fetch("https://jsonplaceholder.typicode.com/users"),
+        fetch("https://jsonplaceholder.typicode.com/posts")
+    ]);
+    if (!responses[0].ok || !responses[1].ok) {
+    throw new Error("Ошибка при загрузке данных");
+}
+     console.log(responses);
+     console.log("Пользователи:", responses[0].status);
+console.log("Публикации:", responses[1].status);
+const users = await responses[0].json();
+const posts = await responses[1].json();
+
+console.log(users);
+console.log(posts);
 }
 
 async function loadUserPosts() {
@@ -725,6 +766,11 @@ async function loadUserPosts() {
 }
 }
 loadUsers();
+searchUserButton.addEventListener("click", function() {
+    const userId = Number(searchUserId.value);
+    loadUsers();
+});
 loadPosts();
+loadAllData();
 loadUserPostsButton.addEventListener("click", loadUserPosts);
 loadUserPosts();
