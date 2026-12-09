@@ -710,6 +710,9 @@ async function loadAllData() {
 console.log("Публикации:", responses[1].status);
 const users = await responses[0].json();
 const posts = await responses[1].json();
+if (!Array.isArray(users) || !Array.isArray(posts)) {
+    throw new Error("Неверный формат полученных данных");
+}
 
 console.log(users);
 console.log(posts);
