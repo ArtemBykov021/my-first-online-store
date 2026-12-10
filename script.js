@@ -697,25 +697,39 @@ async function loadPosts() {
     });
 }
 
-async function loadAllData() { 
-    const responses = await Promise.all ([
+async function loadAllData() {
+    const responses = await Promise.allSettled([
         fetch("https://jsonplaceholder.typicode.com/users"),
         fetch("https://jsonplaceholder.typicode.com/posts")
     ]);
-    if (!responses[0].ok || !responses[1].ok) {
-    throw new Error("Ошибка при загрузке данных");
-}
-     console.log(responses);
-     console.log("Пользователи:", responses[0].status);
-console.log("Публикации:", responses[1].status);
-const users = await responses[0].json();
-const posts = await responses[1].json();
-if (!Array.isArray(users) || !Array.isArray(posts)) {
-    throw new Error("Неверный формат полученных данных");
-}
 
-console.log(users);
-console.log(posts);
+    console.log(responses);
+    console.log("Пользователи:", responses[0].status);
+    console.log("Публикации:", responses[1].status);
+
+    if (responses[0].status === "fulfilled" && responses[0].value.ok) {
+        const users = await responses[0].value.json();
+
+        if (!Array.isArray(users)) {
+            throw new Error("Неверный формат пользователей");
+        }
+
+        console.log(users);
+    } else {
+        console.log("Не удалось загрузить пользователей");
+    }
+
+    if (responses[1].status === "fulfilled" && responses[1].value.ok) {
+        const posts = await responses[1].value.json();
+
+        if (!Array.isArray(posts)) {
+            throw new Error("Неверный формат публикаций");
+        }
+
+        console.log(posts);
+    } else {
+        console.log("Не удалось загрузить публикации");
+    }
 }
 
 async function loadUserPosts() {
