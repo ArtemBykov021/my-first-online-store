@@ -698,15 +698,24 @@ async function loadPosts() {
 }
 
 async function loadAllData() {
+    const controller = new AbortController();
+    const timer = setTimeout(function(){
+        controller.abort();
+    }, 5000);
+    try {
     const responses = await Promise.allSettled([
-        fetch("https://jsonplaceholder.typicode.com/users"),
-        fetch("https://jsonplaceholder.typicode.com/posts")
+        fetch("https://jsonplaceholder.typicode.com/users", {
+            signal: controller.signal
+        }),
+        fetch("https://jsonplaceholder.typicode.com/posts", {
+          signal: controller.signal
+})
     ]);
 
     console.log(responses);
     console.log("Пользователи:", responses[0].status);
     console.log("Публикации:", responses[1].status);
-
+try {
     if (responses[0].status === "fulfilled" && responses[0].value.ok) {
         const users = await responses[0].value.json();
 
@@ -718,7 +727,10 @@ async function loadAllData() {
     } else {
         console.log("Не удалось загрузить пользователей");
     }
-
+    } catch (error) {
+    console.error("Ошибка обработки пользователей:", error);
+}
+try {
     if (responses[1].status === "fulfilled" && responses[1].value.ok) {
         const posts = await responses[1].value.json();
 
@@ -729,9 +741,14 @@ async function loadAllData() {
         console.log(posts);
     } else {
         console.log("Не удалось загрузить публикации");
-    }
+       }
+} catch (error) {
+    console.error("Ошибка обработки публикаций:", error);
 }
-
+} finally {
+    clearTimeout(timer);
+}
+}
 async function loadUserPosts() {
     const userId = Number(userIdInput.value);
     if (!Number.isInteger(userId) || userId < 1 || userId > 10) {
