@@ -808,3 +808,23 @@ loadPosts();
 loadAllData();
 loadUserPostsButton.addEventListener("click", loadUserPosts);
 loadUserPosts();
+fetch("https://jsonplaceholder.typicode.com/users")
+    .then(function(response){
+    if (!response.ok) {
+        throw new Error("Ошибка сервера: " + response.status);
+    }
+
+    return response.json();
+})
+.then(function(users){
+    const names = users.map(function(user){
+        return user.name;
+    });
+    console.log(names);
+})
+.catch(function(error){
+    console.error("Ошибка загрузки:", error);
+})
+.finally(function(){
+    console.log("Загрузка завершена");
+});
