@@ -828,3 +828,22 @@ fetch("https://jsonplaceholder.typicode.com/users")
 .finally(function(){
     console.log("Загрузка завершена");
 });
+
+const practiceUsers = [
+    { name: "Олег", age: 30 },
+    { name: "Анна", age: 22 },
+    { name: "Иван", age: 27 },
+    { name: "Мария", age: 35 },
+    { name: "Пётр", age: 19 }
+];
+const result = practiceUsers
+.filter(function(user){
+    return user.age > 20;
+})
+.sort(function(a, b){
+    return a.age - b.age;
+})
+.map(function(user){
+    return user.name;
+});
+console.log(result);
