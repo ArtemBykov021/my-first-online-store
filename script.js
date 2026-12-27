@@ -847,3 +847,74 @@ const result = practiceUsers
     return user.name;
 });
 console.log(result);
+
+const ages = [18, 22, 25, 30];
+const allAdults = ages.every(function(age){
+    return age >= 18;
+});
+const hasMinor = ages.some(function(age){
+    return age < 18;
+});
+
+console.log("Все совершеннолетние:", allAdults);
+console.log("Все несовершеннолетние:", hasMinor);
+
+const carBrands = ["BMW", "Audi", "Volkswagen", "Toyota"];
+
+const hasBMW = carBrands.includes("BMW");
+const audiPosition = carBrands.indexOf("Audi");
+const mercedesPosition = carBrands.indexOf("Mercedes");
+
+console.log("Есть BMW:", hasBMW);
+console.log("Позиция Audi:", audiPosition);
+console.log("Позиция Mercedes:", mercedesPosition);
+
+const productInfo = {
+    name: "Монитор",
+    price: 15000,
+    brand: "Samsung"
+};
+
+console.log("Свойства:", Object.keys(productInfo));
+console.log("Значения:", Object.values(productInfo));
+console.log("Пары:", Object.entries(productInfo));
+
+const shopProducts = [
+    { name: "Ноутбук", price: 50000, inStock: true },
+    { name: "Мышь", price: 1500, inStock: true },
+    { name: "Монитор", price: 20000, inStock: false },
+    { name: "Клавиатура", price: 3000, inStock: true }
+];
+
+const availableProducts = shopProducts.filter(function(product){
+    return product.inStock === true;
+});
+
+console.log(availableProducts);
+
+const availableTotal = availableProducts.reduce(function(sum, product) {
+    return sum + product.price;
+}, 0);
+
+console.log("Стоимость товаров в наличии:", availableTotal);
+
+const hasExpensiveProduct = availableProducts.some(function(product) {
+    return product.price > 40000;
+});
+
+console.log("Есть товар дороже 40000:", hasExpensiveProduct);
+
+const availableNames = availableProducts.map(function(product) {
+    return product.name;
+});
+
+console.log("Товары в наличии:", availableNames);
+
+const allAvailable = availableProducts.every(function(product) {
+    return product.inStock === true;
+});
+
+const productValues = Object.values(shopProducts[0]);
+
+console.log("Все товары в наличии:", allAvailable);
+console.log("Данные первого товара:", productValues);
